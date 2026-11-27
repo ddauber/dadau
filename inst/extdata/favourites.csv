@@ -1,0 +1,157 @@
+package,group,install,keywords,note
+ddauber/r4np,Daniel's packages,essential,teaching; my-packages,R for Non-programmers book
+ddauber/tidycomp,Daniel's packages,essential,stats; my-packages,Group comparisons
+ddauber/aop,Daniel's packages,essential,colours; my-packages,Colour palettes
+ddauber/pkginspectr,Daniel's packages,essential,dev; my-packages,R package structure diagnostics
+cli,R package development,essential,dev,Command line interfaces
+covr,R package development,essential,dev,Code coverage for packages
+devtools,R package development,essential,dev,Package development tools
+roxygen2,R package development,essential,dev,Roxygen documentation
+testthat,R package development,essential,dev,Unit testing framework
+bench,R package development,favourite,dev,Benchmark R expressions
+available,R package development,favourite,dev,Check availability of package names
+insight,R package development,favourite,dev; stats,Introspect model objects
+styler,R package development,favourite,dev,Format code to tidyverse style
+waldo,R package development,favourite,dev,Compare R objects
+janitor,Data wrangling & exploration,essential,data-wrangling,Data cleaning
+skimr,Data wrangling & exploration,essential,eda,Quick summary statistics
+tidyverse,Data wrangling & exploration,essential,visualisation; data-wrangling; ggplot2,Core tidyverse packages
+correlationfunnel,Data wrangling & exploration,favourite,eda; machine-learning,EDA for machine learning and regression
+countrycode,Data wrangling & exploration,favourite,data-wrangling,Convert country names/codes
+datapasta,Data wrangling & exploration,favourite,data-wrangling; rstudio-addin,Paste data as tribble
+DataExplorer,Data wrangling & exploration,favourite,eda,Quick EDA visualisation
+tidytable,Data wrangling & exploration,favourite,data-wrangling,Tidyverse-like interface to data.table
+gender,Data wrangling & exploration,favourite,data-wrangling,Gender by first name
+correlation,Statistics & modelling,essential,stats,Compute and visualise correlations
+effectsize,Statistics & modelling,essential,stats,Effect sizes for statistical models
+lavaan,Statistics & modelling,essential,sem,SEM and CFA
+performance,Statistics & modelling,essential,stats; regression,Model quality assessment
+psych,Statistics & modelling,essential,stats; factor-analysis,"Psychometrics: Cronbach's alpha, descriptives"
+pwr,Statistics & modelling,essential,stats,Power analysis
+sem,Statistics & modelling,favourite,sem,Structural equation modelling
+semPlot,Statistics & modelling,favourite,sem; visualisation,Visualise SEM/CFA
+semTools,Statistics & modelling,favourite,sem,SEM helpers (e.g. parceling)
+tidymodels,Statistics & modelling,essential,machine-learning,Machine learning using tidy principles
+bmem,Statistics & modelling,favourite,stats; sem,Power analysis for mediation models
+caret,Statistics & modelling,favourite,machine-learning,Classification and regression training
+corrplot,Statistics & modelling,favourite,stats; visualisation,Visualise correlation matrices
+crosstable,Statistics & modelling,favourite,stats; tables,Easy cross-tabulations
+effsize,Statistics & modelling,favourite,stats,Compute effect sizes
+exact2x2,Statistics & modelling,favourite,stats,McNemar exact test
+factoextra,Statistics & modelling,favourite,factor-analysis; visualisation,Visualise factor analysis
+FactoMineR,Statistics & modelling,favourite,factor-analysis,Perform factor analysis
+FSA,Statistics & modelling,favourite,stats,Post-hoc test for Kruskal-Wallis (Dunn)
+GPArotation,Statistics & modelling,favourite,factor-analysis,Factor rotation (used in EFA)
+gmodels,Statistics & modelling,favourite,stats; tables,Modelling utilities
+Hmisc,Statistics & modelling,favourite,stats,"Graphics, power analysis, imputation, etc."
+lm.beta,Statistics & modelling,favourite,regression,Standardised coefficients
+lmtest,Statistics & modelling,favourite,regression,Diagnostic tests for regressions
+MBESS,Statistics & modelling,favourite,stats,McDonald's Omega (used by Hayes)
+mctest,Statistics & modelling,favourite,regression,Multicollinearity testing
+MVN,Statistics & modelling,favourite,stats,Multivariate normality tests
+naivebayes,Statistics & modelling,favourite,machine-learning,Naive Bayes algorithm
+neuralnet,Statistics & modelling,favourite,machine-learning,Neural network training
+ppcor,Statistics & modelling,favourite,stats,Partial and semi-partial correlations
+QuantPsyc,Statistics & modelling,favourite,regression,Standardised regression
+rcompanion,Statistics & modelling,favourite,stats,Effect sizes for non-parametrics
+rstatix,Statistics & modelling,essential,stats,Pipe-friendly statistical tests
+influenceR,Statistics & modelling,remember,networks,Network node centrality
+naniar,Missing data,essential,missing-data; eda,Missing data visualisation
+Amelia,Missing data,favourite,missing-data,Imputation of missing data
+mice,Missing data,favourite,missing-data,Multiple imputation via chained equations
+missForest,Missing data,favourite,missing-data,Imputation using random forest
+simputation,Missing data,favourite,missing-data,Imputation of missing data
+VIM,Missing data,favourite,missing-data; visualisation,Visualisation of missing/imputed values
+mifa,Missing data,favourite,missing-data; factor-analysis,Imputation for factor analysis
+visdat,Missing data,favourite,eda; missing-data,Visualise structure of datasets
+UpSetR,Visualisation,favourite,visualisation,Visualise set intersections
+ggdist,Visualisation,essential,visualisation; ggplot2,Distributions in ggplot2
+ggforce,Visualisation,essential,visualisation; ggplot2,Extended ggplot2 geoms
+ggmosaic2,Visualisation,essential,visualisation; ggplot2,Mosaic plots (continuation of the archived ggmosaic)
+ggraph,Visualisation,essential,visualisation; ggplot2; networks,Graph/network ggplot interface
+ggridges,Visualisation,essential,visualisation; ggplot2,Ridge density plots
+scales,Visualisation,essential,visualisation; ggplot2,Control ggplot axis scales
+figpatch,Visualisation,favourite,visualisation; ggplot2; layout,Image + plot composition (works like 'patchwork')
+cowplot,Visualisation,favourite,visualisation; ggplot2; layout,Combine ggplots
+DiagrammeR,Visualisation,favourite,visualisation; networks,Graph visualisation via GraphViz
+esquisse,Visualisation,favourite,visualisation; ggplot2; rstudio-addin,ggplot GUI add-in
+GGally,Visualisation,favourite,visualisation; ggplot2,Extension of ggplot2
+ggalluvial,Visualisation,favourite,visualisation; ggplot2,Alluvial/Sankey-style plots
+gganimate,Visualisation,favourite,visualisation; ggplot2,Animate ggplots
+ggbeeswarm,Visualisation,favourite,visualisation; ggplot2,Swarm-style scatter plots
+davidsjoberg/ggbump,Visualisation,favourite,visualisation; ggplot2,Rank bump charts (archived on CRAN)
+erocoar/gghalves,Visualisation,remember,visualisation; ggplot2,"Half geoms, e.g. half-violin (archived on CRAN)"
+gghighlight,Visualisation,favourite,visualisation; ggplot2,Highlight ggplot layers
+ggiraph,Visualisation,favourite,visualisation; ggplot2; interactive,Interactive ggplots
+ggnetwork,Visualisation,favourite,visualisation; ggplot2; networks,Network plotting with ggplot2
+ggpattern,Visualisation,favourite,visualisation; ggplot2,Pattern fills for geoms
+ggrepel,Visualisation,essential,visualisation; ggplot2,Smart label repulsion
+davidsjoberg/ggstream,Visualisation,favourite,visualisation; ggplot2,Streamgraphs (archived on CRAN)
+ggtext,Visualisation,essential,visualisation; ggplot2,Markdown text in ggplot2
+googleVis,Visualisation,remember,visualisation; interactive,Google Chart visualisations
+gridExtra,Visualisation,favourite,layout,Arrange multiple ggplots
+patchwork,Visualisation,essential,visualisation; ggplot2; layout,Layout for combining plots
+plotly,Visualisation,favourite,visualisation; interactive,Interactive plots
+ragg,Visualisation,favourite,visualisation,High-quality plot rendering
+rayshader,Visualisation,favourite,visualisation; maps,3D/2D shaded plots
+RColorBrewer,Visualisation,favourite,colours,Colour palettes
+see,Visualisation,favourite,visualisation; ggplot2; stats,Easystats visualisation
+showtext,Visualisation,favourite,visualisation,Load custom fonts
+spiralize,Visualisation,favourite,visualisation,Spiral-based plotting
+hrbrmstr/waffle,Visualisation,favourite,visualisation; ggplot2,Waffle charts (archived on CRAN)
+wordcloud,Visualisation,favourite,text; visualisation,Basic wordclouds
+wordcloud2,Visualisation,favourite,text; visualisation,Shaped wordclouds
+wesanderson,Visualisation,favourite,colours,Wes Anderson colour palettes
+liamgilbey/ggwaffle,Visualisation,remember,visualisation; ggplot2,Square pie charts
+davidsjoberg/ggsankey,Visualisation,favourite,visualisation; ggplot2,Sankey with ggplot
+ambient,Generative art,favourite,generative-art,Generative Art package to create noise patterns
+djnavarro/jasmines,Generative art,remember,generative-art,Versatile generative art package
+paezha/truchet,Generative art,favourite,generative-art,"Generative Art, Mosaics"
+nrennie/aRt,Generative art,favourite,generative-art,"Generative Art, all different kinds of shapes"
+coolbutuseless/ggblur,Generative art,remember,visualisation; ggplot2; generative-art,Blur effect for geoms in ggplot2
+particles,Generative art,favourite,generative-art,Generative art to create particles
+OpenStreetMap,Maps & spatial,remember,maps,OSM access
+osmdata,Maps & spatial,favourite,maps,Structured OSM data
+leaflet,Maps & spatial,favourite,maps; interactive,Interactive maps
+maps,Maps & spatial,favourite,maps,Map outlines
+mapproj,Maps & spatial,favourite,maps,Map projections
+RgoogleMaps,Maps & spatial,remember,maps,Static Google Maps
+sf,Maps & spatial,favourite,maps,Spatial features
+tmaptools,Maps & spatial,favourite,maps,Tools for spatial plotting
+gt,Tables & reporting,essential,tables,Grammar of tables
+gtExtras,Tables & reporting,essential,tables,Add-ons for gt tables
+quarto,Tables & reporting,essential,reporting,Publishing system
+remedy,Tables & reporting,favourite,reporting; rstudio-addin,RStudio add-ins for markdown
+apaTables,Tables & reporting,favourite,tables; reporting,APA style tables
+flextable,Tables & reporting,favourite,tables; reporting,Word-friendly tables
+formattable,Tables & reporting,favourite,tables,Conditional formatting for tables
+huxtable,Tables & reporting,favourite,tables,Markdown tables
+reactable,Tables & reporting,favourite,tables; interactive,"Interactive, formatted tables"
+ztable,Tables & reporting,favourite,tables,Conditionally formatted tables
+flexdashboard,Tables & reporting,favourite,interactive; reporting,Interactive dashboards
+rsconnect,Tables & reporting,favourite,reporting,RStudio Connect publishing
+officer,Tables & reporting,favourite,files; reporting,Word/PowerPoint support
+tidytuesdayR,Teaching,favourite,teaching,Load TidyTuesday data
+learnr,Teaching,essential,teaching,Interactive R tutorials
+qrcode,Teaching,favourite,teaching,QR code generation
+reprex,Teaching,essential,teaching,Reproducible examples
+stopwords,Text mining,favourite,text,Stopword lists
+tidytext,Text mining,essential,text,Text mining with tidy tools
+quanteda,Text mining,favourite,text,Text analysis
+tidymodels/textrecipes,Text mining,favourite,text; machine-learning,Preprocessing steps for text (archived on CRAN)
+tm,Text mining,favourite,text,Classical text mining
+topicmodels,Text mining,favourite,text,Topic modelling (e.g. LDA)
+syuzhet,Text mining,favourite,text,Sentiment and plot arc extraction
+chattr,"APIs, LLMs & automation",favourite,llm; rstudio-addin,LLM chat interface for RStudio
+ellmer,"APIs, LLMs & automation",favourite,llm; api,Access LLM APIs (replaces the shelved 'openai' package)
+emayili,"APIs, LLMs & automation",favourite,api,Email sending
+rtodoist,"APIs, LLMs & automation",favourite,api,Todoist API
+tuber,"APIs, LLMs & automation",favourite,api,YouTube API
+here,Files & utilities,essential,files,Relative paths
+jpeg,Files & utilities,favourite,files,JPEG support
+jsonlite,Files & utilities,favourite,files,JSON support
+openxlsx,Files & utilities,favourite,files,XLSX support
+png,Files & utilities,favourite,files,PNG support
+yaml,Files & utilities,favourite,files,YAML parsing
+XML,Files & utilities,favourite,files,XML parsing
+xlsx,Files & utilities,remember,files,XLSX legacy

@@ -1,246 +1,222 @@
-#' Install My Favourite R Packages
+#' Install a set of R packages safely
 #'
-#' This function installs a curated list of R packages that support my
-#' work in teaching, statistical modelling, data visualisation, reproducible
-#' research, package development, and generative art. It uses the `pak`
-#' package for fast, dependency-aware installation.
+#' Checks which packages are already installed, checks whether the remaining
+#' ones are available, shows the plan, asks for confirmation, and then
+#' installs only the available packages with `pak`. If the combined
+#' installation fails (e.g. because one package does not build), the packages
+#' are retried one by one, so a single broken package does not block the rest.
 #'
-#' If `full = FALSE` (default), it installs only a minimal core set of packages
-#' needed for most of my day-to-day workflows. If `full = TRUE`, it
-#' installs the entire extended library, including visualisation extensions,
-#' advanced modelling tools, and creative packages.
+#' @section When to use (and when not to):
+#' This function is for **restoring a personal R library after upgrading R**.
+#' A new minor version of R (e.g. 4.5 -> 4.6) starts with an empty package
+#' library, and you want as many of your usual packages back as possible,
+#' fast. In that situation, 150 installed packages plus a list of 6 failures
+#' to deal with later is better than nothing installed at all.
 #'
-#' The list includes both CRAN and GitHub packages, including my own
-#' packages: `r4np`, `aop`, `tidycomp`, and `pkginspectr`.
+#' It deliberately **trades consistency for completeness**: packages that
+#' are unavailable or fail to build are skipped, and the rest are installed
+#' anyway. This is the opposite of what [pak::pkg_install()] does on purpose.
+#' pak resolves the whole request as one consistent set of versions and
+#' installs nothing if any part of it fails, so you never end up with a
+#' silently incomplete or mixed library.
 #'
-#' @param full Logical. If `TRUE`, installs the full library (including
-#'   experimental and rarely used packages). If `FALSE`, installs only the
-#'   core packages. Defaults to `FALSE`.
+#' **Do not use this function for projects or deployments.** There, a
+#' missing package should be an error, not a skipped line in a report, and
+#' package versions should be recorded and reproducible. Use [pak::pkg_install()]
+#' directly, `renv`, or [pak::lockfile_create()] / [pak::lockfile_install()]
+#' instead.
 #'
-#' @return Invisibly returns the list of packages installed.
+#' Availability means: CRAN packages are listed in the configured CRAN
+#' repository, and GitHub packages point to a reachable repository. A package
+#' can be available and still fail to install (e.g. missing system
+#' requirements); it is then reported as `"failed"`.
+#'
+#' @param pkgs Character vector of packages. Use plain names for CRAN packages
+#'   (`"dplyr"`) and `"owner/repo"` for GitHub packages (`"ddauber/r4np"`).
+#'   For GitHub packages, the repository name is assumed to be the package
+#'   name.
+#' @param ask Logical. If `TRUE`, shows the plan and asks for confirmation
+#'   before installing. Defaults to `TRUE` in interactive sessions. Answering
+#'   "no" installs nothing, which makes it a dry run.
+#' @param upgrade Logical. Passed to [pak::pkg_install()]. If `FALSE`
+#'   (default), already installed dependencies are not upgraded.
+#'
+#' @return Invisibly, a list with three character vectors, each containing
+#'   only packages from `pkgs`:
+#'   * `installed`: packages newly installed by this call.
+#'   * `already_installed`: packages that were installed before the call.
+#'   * `not_installed`: packages that are not installed, named by the reason:
+#'     `"unavailable"`, `"failed"`, or `"declined"` (you answered "no").
+#'
+#' @seealso [install_essentials()] and [install_favourites()] for my
+#'   personal package catalogue.
 #'
 #' @examples
 #' \dontrun{
-#' # Install core packages only
-#' install_favourites()
-#'
-#' # Install full environment
-#' install_favourites(full = TRUE)
+#' res <- install_pkgs(c("dplyr", "ggplot2", "ddauber/r4np"))
+#' res$not_installed
 #' }
 #'
 #' @export
-install_favourites <- function(all = FALSE) {
-  # Install pak to run next steps
-  utils::install.packages("pak", repos = "https://cloud.r-project.org")
+install_pkgs <- function(pkgs, ask = interactive(), upgrade = FALSE) {
+  if (!is.character(pkgs) || length(pkgs) == 0 || anyNA(pkgs)) {
+    stop("`pkgs` must be a non-empty character vector.", call. = FALSE)
+  }
+  stopifnot(is.logical(ask), length(ask) == 1, !is.na(ask))
+  pkgs <- unique(trimws(pkgs))
 
-  core_pkgs <- c(
-    # R package development
-    "cli", # Command line interfaces
-    "covr", # Code coverage for packages
-    "devtools", # Package development tools
-    "gtExtras", # Extras for beautiful 'gt' tables
-    "roxygen2", # Roxygen documentation
-    "testthat", # Unit testing framework
-    "bench", # Benchmark R expressions
-    "microbenchmark", # High precision benchmarking
+  # 1. Plan: what is already there, what can be installed --------------------
+  message("Checking ", length(pkgs), " packages...")
+  present <- is_installed(pkgs)
+  missing <- pkgs[!present]
+  available <- check_availability(missing)
+  to_install <- missing[available]
+  unavailable <- missing[!available]
 
-    # Data analysis
-    "correlation", # Compute and visualise correlations
-    "effectsize", # Effect sizes for statistical models
-    "janitor", # Data cleaning
-    "lavaan", # SEM and CFA
-    "naniar", # Missing data visualisation
-    "performance", # Model quality assessment
-    "psych", # Psychometrics: Cronbach’s alpha, descriptives
-    "pwr", # Power analysis
-    "sem", # Structural equation modelling
-    "semPlot", # Visualise SEM/CFA
-    "semTools", # SEM helpers (e.g. parceling)
-    "skimr", # Quick summary statistics
-    "stopwords", # Stopword lists
-    "tidymodels", # Machine learning using tidy principles
-    "tidytext", # Text mining with tidy tools
-    "tidyverse", # Core tidyverse packages
-    "UpSetR", # Visualise set intersections
+  message("  Already installed: ", sum(present))
+  message("  Will install:      ", length(to_install), format_list(to_install))
+  message("  Unavailable:       ", length(unavailable), format_list(unavailable))
 
-    # Data visualisation
-    "ggdist", # Distributions in ggplot2
-    "ggforce", # Extended ggplot2 geoms
-    "ggmosaic", # Mosaic plots
-    "ggraph", # Graph/network ggplot interface
-    "ggridges", # Ridge density plots
-    "scales", # Control ggplot axis scales
-    "tidytuesdayR", # Load TidyTuesday data
+  result <- function(installed = character(), failed = character(),
+                     declined = character()) {
+    not_installed <- c(
+      label(unavailable, "unavailable"),
+      label(failed, "failed"),
+      label(declined, "declined")
+    )
+    invisible(list(
+      installed = pkg_name(installed),
+      already_installed = pkg_name(pkgs[present]),
+      not_installed = not_installed
+    ))
+  }
 
-    # Teaching / Reporting
-    "gt", # Grammar of tables
-    "gtExtras", # Add-ons for gt tables
-    "learnr", # Interactive R tutorials
-    "quarto", # Publishing system
-    "qrcode", # QR code generation
-    "remedy", # RStudio add-ins for markdown
-    "reprex", # Reproducible examples
+  if (length(to_install) == 0) {
+    message("Nothing to install.")
+    return(result())
+  }
 
-    # Utils
-    "here", # Relative paths
+  # 2. Confirm ------------------------------------------------------------------
+  if (ask) {
+    answer <- confirm(paste0("Install ", length(to_install), " package(s)?"))
+    if (!isTRUE(answer)) {
+      message("Nothing installed.")
+      return(result(declined = to_install))
+    }
+  }
 
-    # Daniel's packages
-    "ddauber/r4np", # R for Non-programmers book
-    "ddauber/tidycomp", # Group comparisons
-    "ddauber/aop", # Colour palettes
-    "ddauber/pkginspectr" # R package structure diagnostics
+  # 3. Install ------------------------------------------------------------------
+  ok <- try_install(to_install, upgrade)
+
+  # A single failing package makes pak abort the whole set, so fall back to
+  # installing packages one at a time.
+  if (!ok && length(to_install) > 1) {
+    message("Batch installation failed. Retrying packages individually...")
+    for (ref in to_install[!is_installed(to_install)]) {
+      try_install(ref, upgrade)
+    }
+  }
+
+  # 4. Report -------------------------------------------------------------------
+  done <- is_installed(to_install)
+  res <- result(installed = to_install[done], failed = to_install[!done])
+
+  message(
+    "Done: ", length(res$installed), " installed, ",
+    length(res$already_installed), " already installed, ",
+    length(res$not_installed), " not installed."
   )
+  if (any(!done)) {
+    message("Failed to install: ", paste(to_install[!done], collapse = ", "))
+  }
 
-  additional_pkgs <- c(
-    # Generative art and visualisation
-    "ambient", # Generative Art package to create noise patterns
-    "djnavarro/jasmines", # Versatile generative art package
-    "paezha/truchet", # Generative Art, Mosaics
-    "nrennie/aRt", # Generative Art, all different kinds of shapes
-    "coolbutuseless/ggblur", # Blur effect for geoms in ggplot2
-    "particles", # Generative art to create particles
-    "figpatch", # Allows adding pictures to plots. Works like 'patchwork'
+  res
+}
 
-    # Missing data handling
-    "Amelia", # Imputation of missing data
-    "mi", # Imputation of missing data
-    "mice", # Multiple imputation via chained equations
-    "missForest", # Imputation using random forest
-    "simputation", # Imputation of missing data
-    "VIM", # Visualisation of missing/imputed values
+# Helpers -------------------------------------------------------------------
 
-    # Statistical modelling and diagnostics
-    "bmem", # Power analysis for mediation models
-    "caret", # Classification and regression training
-    "correlationfunnel", # EDA for machine learning and regression
-    "corrplot", # Visualise correlation matrices
-    "countrycode", # Convert country names/codes
-    "crosstable", # Easy cross-tabulations
-    "effsize", # Compute effect sizes
-    "exact2x2", # McNemar exact test
-    "factoextra", # Visualise factor analysis
-    "FactoMineR", # Perform factor analysis
-    "FSA", # Post-hoc test for Kruskal-Wallis (Dunn)
-    "GPArotation", # Factor rotation (used in EFA)
-    "gmodels", # Modelling utilities
-    "Hmisc", # Graphics, power analysis, imputation, etc.
-    "lm.beta", # Standardised coefficients
-    "lmtest", # Diagnostic tests for regressions
-    "MBESS", # McDonald's Omega (used by Hayes)
-    "mctest", # Multicollinearity testing
-    "mifa", # Imputation for factor analysis
-    "MVN", # Multivariate normality tests
-    "naivebayes", # Naive Bayes algorithm
-    "neuralnet", # Neural network training
-    "ppcor", # Partial and semi-partial correlations
+# Package name from a pak reference, e.g. "ddauber/aop" -> "aop".
+pkg_name <- function(refs) {
+  sub("@.*$", "", sub("^.*/", "", refs))
+}
 
-    "QuantPsyc", # Standardised regression
-    "rcompanion", # Effect sizes for non-parametrics
-    "rstatix", # Pipe-friendly statistical tests
+confirm <- function(question) {
+  utils::askYesNo(question)
+}
 
-    # Benchmarking and profiling
-    "rbenchmark", # Lightweight benchmarking
-    "tictoc", # Simple benchmarking via tic()/toc()
+label <- function(refs, reason) {
+  stats::setNames(pkg_name(refs), rep(reason, length(refs)))
+}
 
-    # Table and report creation
-    "apaTables", # APA style tables
-    "flextable", # Word-friendly tables
-    "formattable", # Conditional formatting for tables
-    "huxtable", # Markdown tables
-    "reactable", # Interactive, formatted tables
-    "ztable", # Conditionally formatted tables
+format_list <- function(refs) {
+  if (length(refs) == 0) "" else paste0(" (", paste(refs, collapse = ", "), ")")
+}
 
-    # Graphics and plotting
-    "cowplot", # Combine ggplots
-    "datapasta", # Paste data as tribble
-    "DataExplorer", # Quick EDA visualisation
-    "DiagrammeR", # Graph visualisation via GraphViz
-    "esquisse", # ggplot GUI add-in
-    "figpatch", # Image + plot composition
-    "flexdashboard", # Interactive dashboards
-    "GGally", # Extension of ggplot2
-    "ggalluvial", # Alluvial/Sankey-style plots
-    "gganimate", # Animate ggplots
-    "ggbeeswarm", # Swarm-style scatter plots
-    "ggbump", # Rank bump charts
+is_github_ref <- function(refs) {
+  grepl("/", refs, fixed = TRUE)
+}
 
-    "gghalves", # Half geoms (e.g. half-violin)
-    "gghighlight", # Highlight ggplot layers
-    "ggiraph", # Interactive ggplots
-    "ggnetwork", # Network plotting with ggplot2
-    "ggpattern", # Pattern fills for geoms
-    "ggrepel", # Smart label repulsion
-    "ggstream", # Streamgraphs
-    "ggtext", # Markdown text in ggplot2
-    "ggvis", # Interactive ggplot alternative
-    "googleVis", # Google Chart visualisations
-    "gridExtra", # Arrange multiple ggplots
-    "patchwork", # Layout for combining plots
-    "plotly", # Interactive plots
-    "ragg", # High-quality plot rendering
-    "rayshader", # 3D/2D shaded plots
-    "RColorBrewer", # Colour palettes
-    "see", # Easystats visualisation
-    "showtext", # Load custom fonts
-    "spiralize", # Spiral-based plotting
-    "visdat", # Visualise structure of datasets
-    "waffle", # Waffle charts
-    "wordcloud", # Basic wordclouds
-    "wordcloud2", # Shaped wordclouds
-    "wesanderson", # Wes Anderson colour palettes
-    "liamgilbey/ggwaffle", # GitHub: square pie charts
-    "davidsjoberg/ggsankey", # GitHub: Sankey with ggplot
-
-    # Mapping and spatial
-    "OpenStreetMap", # OSM access
-    "osmdata", # Structured OSM data
-    "leaflet", # Interactive maps
-    "maps", # Map outlines
-    "mapproj", # Map projections
-    "RgoogleMaps", # Static Google Maps
-    "sf", # Spatial features
-    "tmaptools", # Tools for spatial plotting
-
-    # Text mining
-    "quanteda", # Text analysis
-    "rtweet", # Twitter API
-    "textrecipes", # Preprocessing steps for text
-    "tidytable", # Tidyverse-like interface to data.table
-    "tm", # Classical text mining
-    "topicmodels", # Topic modelling (e.g. LDA)
-    "syuzhet", # Sentiment and plot arc extraction
-
-    # Web/API/Automation
-    "emayili", # Email sending
-    "instaR", # Instagram API
-    "openai", # Access OpenAI API
-    "rsconnect", # RStudio Connect publishing
-    "rtodoist", # Todoist API
-    "tuber", # YouTube API
-    "twitteR", # Twitter API (older)
-    "mlverse/chattr", # GitHub: LLM chat interface
-
-    # Productivity & utilities
-    "available", # Check availability of package names
-    "gender", # Gender by first name
-    "influenceR", # Network node centrality
-    "insight", # Introspect model objects
-    "jpeg", # JPEG support
-    "jsonlite", # JSON support
-    "openxlsx", # XLSX support
-    "officer", # Word/PowerPoint support
-    "plyr", # Split-apply-combine (legacy)
-    "png", # PNG support
-    "yaml", # YAML parsing
-    "XML", # XML parsing
-    "xlsx", # XLSX legacy
-    "styler", # Format code to tidyverse style
-    "waldo" # Compare R objects
+is_installed <- function(refs) {
+  vapply(
+    pkg_name(refs),
+    function(p) nzchar(system.file(package = p)),
+    logical(1),
+    USE.NAMES = FALSE
   )
+}
 
-  pkgs_to_install <- if (all) c(core_pkgs, additional_pkgs) else core_pkgs
+try_install <- function(refs, upgrade = FALSE) {
+  tryCatch(
+    {
+      pak::pkg_install(refs, upgrade = upgrade, ask = FALSE)
+      TRUE
+    },
+    error = function(e) {
+      message("  Installation error: ", conditionMessage(e))
+      FALSE
+    }
+  )
+}
 
-  pak::pak(pkgs_to_install)
+# Returns a logical vector: is each reference installable?
+check_availability <- function(refs) {
+  available <- logical(length(refs))
+  gh <- is_github_ref(refs)
 
-  invisible(pkgs_to_install)
+  # CRAN packages: look them up in the configured repositories.
+  if (any(!gh)) {
+    repos <- getOption("repos")
+    if (is.null(repos) || any(repos == "@CRAN@")) {
+      repos <- c(CRAN = "https://cloud.r-project.org")
+    }
+    cran_pkgs <- tryCatch(
+      rownames(utils::available.packages(repos = repos)),
+      error = function(e) character()
+    )
+    if (length(cran_pkgs) == 0) {
+      stop(
+        "Could not reach CRAN (", paste(repos, collapse = ", "), "). ",
+        "Check your internet connection and try again.",
+        call. = FALSE
+      )
+    }
+    available[!gh] <- refs[!gh] %in% cran_pkgs
+  }
+
+  # GitHub packages: check that the repository exists (follows redirects for
+  # renamed or transferred repositories).
+  if (any(gh)) {
+    available[gh] <- vapply(refs[gh], github_repo_exists, logical(1))
+  }
+
+  available
+}
+
+github_repo_exists <- function(ref) {
+  repo <- sub("@.*$", "", ref)
+  status <- tryCatch(
+    attr(curlGetHeaders(paste0("https://github.com/", repo)), "status"),
+    error = function(e) NA_integer_
+  )
+  isTRUE(status == 200L)
 }
